@@ -1,6 +1,7 @@
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import pandas as pd
 import pytest
 from pytest_mock import MockerFixture
 from typing_extensions import Self
@@ -10,10 +11,13 @@ from codeplag.reporters import (
     CSVReporter,
     _deserialize_head_nodes,
     _deserialize_path,
+    _deserialize_template_heads,
     deserialize_compare_result,
     deserialize_compare_result_from_dict,
     read_df,
+    serialize_compare_result,
     serialize_compare_result_to_dict,
+    write_df,
 )
 from codeplag.types import (
     ASTFeatures,
@@ -129,3 +133,64 @@ def test__deserialize_head_nodes(str_head_nodes: str, list_head_nodes: list[str]
 )
 def test__deserialize_path(path: str, expected: str | Path) -> None:
     assert _deserialize_path(path) == expected
+
+
+def test_template_heads_serialize_deserialize_dict(
+    first_compare_result: FullCompareInfo,
+) -> None:
+    compare_info = first_compare_result._replace(
+        first_template_heads=["main[1]"], second_template_heads=["gcd[1]"]
+    )
+    result_dict = serialize_compare_result_to_dict(compare_info)
+    assert result_dict["first_template_heads"] == ["main[1]"]
+    assert result_dict["second_template_heads"] == ["gcd[1]"]
+
+    deserialize = deserialize_compare_result_from_dict(result_dict)
+    assert deserialize.first_template_heads == ["main[1]"]
+    assert deserialize.second_template_heads == ["gcd[1]"]
+
+
+def test_template_heads_legacy_dict(first_compare_result: FullCompareInfo) -> None:
+    result_dict = serialize_compare_result_to_dict(first_compare_result)
+    result_dict.pop("first_template_heads")
+    result_dict.pop("second_template_heads")
+
+    deserialize = deserialize_compare_result_from_dict(result_dict)
+    assert deserialize.first_template_heads == []
+    assert deserialize.second_template_heads == []
+
+
+def test_template_heads_csv_round_trip(
+    first_compare_result: FullCompareInfo, tmp_path: Path
+) -> None:
+    compare_info = first_compare_result._replace(
+        first_template_heads=["main[1]"], second_template_heads=[]
+    )
+    report_path = tmp_path / "report.csv"
+    write_df(serialize_compare_result(compare_info), report_path)
+
+    deserialize = deserialize_compare_result(read_df(report_path).iloc[0])
+    assert deserialize.first_template_heads == ["main[1]"]
+    assert deserialize.second_template_heads == []
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (None, []),
+        ("['main[1]']", ["main[1]"]),
+        ("[]", []),
+    ],
+)
+def test__deserialize_template_heads(value: object, expected: list[str]) -> None:
+    series = pd.Series({"first_template_heads": value, "second_template_heads": value})
+
+    assert _deserialize_template_heads(series, "first_template_heads") == expected
+    assert _deserialize_template_heads(series, "second_template_heads") == expected
+
+
+def test__deserialize_template_heads_missing_column() -> None:
+    series = pd.Series({"first_heads": "[]", "second_heads": "[]"})
+
+    assert _deserialize_template_heads(series, "first_template_heads") == []
+    assert _deserialize_template_heads(series, "second_template_heads") == []

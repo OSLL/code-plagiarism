@@ -4,12 +4,18 @@ from contextlib import suppress
 from typing_extensions import Self
 
 from codeplag.pyplag.const import IGNORE_NODES, KEYWORDS, LITERALS, OPERATORS, TO_TOKEN
+from codeplag.templatefilter import AbstractTemplateMatcher
 from codeplag.types import ASTFeatures, NodeCodePlace, NodeStructurePlace
 
 
 class ASTWalker(ast.NodeVisitor):
-    def __init__(self: Self, features: ASTFeatures) -> None:
+    def __init__(
+        self: Self,
+        features: ASTFeatures,
+        template_matcher: AbstractTemplateMatcher | None = None,
+    ) -> None:
         self.features = features
+        self.template_matcher = template_matcher
         self.curr_depth = 0
 
     def add_unique_node(self: Self, node_name: str) -> None:
@@ -53,9 +59,18 @@ class ASTWalker(ast.NodeVisitor):
         """Traverses, counts operators, keywords, and literals, and saves sequence of operators.
 
         Args:
-        ----
             node (ast.AST): current node.
+        """
+        if self._is_template_node(node):
+            return
 
+        self._count_node(node)
+
+    def _count_node(self: Self, node: ast.AST) -> None:
+        """Counts operators, keywords, and literals, and saves node into the structure.
+
+        Args:
+            node (ast.AST): current node.
         """
         type_name = type(node).__name__
         if type_name in TO_TOKEN:
@@ -90,3 +105,31 @@ class ASTWalker(ast.NodeVisitor):
             self.curr_depth += 1
             ast.NodeVisitor.generic_visit(self, node)
             self.curr_depth -= 1
+
+    def _add_template_head_node(self: Self, node: ast.AST) -> None:
+        """Records a top-level node recognized as a template part.
+
+        Args:
+            node (ast.AST): AST node of the first level of the tree.
+        """
+        actual_node_name = self.__get_actual_name_from_node(node)
+        if actual_node_name is None:
+            node_name = getattr(node, "name", None)
+            if node_name is None:
+                node_name = type(node).__name__
+            actual_node_name = node_name
+        self.features.template_head_nodes.append(
+            f"{actual_node_name}[{node.lineno}]"  # type: ignore
+        )
+
+    def _is_template_node(self: Self, node: ast.AST) -> bool:
+        """Returns True if the node is a template part and must be skipped.
+
+        Args:
+            node (ast.AST): current node.
+        """
+        if self.template_matcher is not None and self.template_matcher.is_template_node(node):
+            if self.curr_depth == 1:
+                self._add_template_head_node(node)
+            return True
+        return False

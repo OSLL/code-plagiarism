@@ -11,8 +11,13 @@ from codeplag.consts import GET_FRAZE, SUPPORTED_EXTENSIONS
 from codeplag.cplag.const import COMPILE_ARGS
 from codeplag.cplag.tree import get_features
 from codeplag.featurescache import AbstractFeaturesCache
-from codeplag.getfeatures import AbstractGetter, get_files_path_from_directory
+from codeplag.getfeatures import (
+    AbstractGetter,
+    get_files_path_from_directory,
+    log_excluded_template_parts,
+)
 from codeplag.logger import codeplag_logger, log_err
+from codeplag.templatefilter import AbstractTemplateMatcher
 from codeplag.types import ASTFeatures, ExitCode
 from webparsers.types import WorkInfo
 
@@ -56,17 +61,22 @@ def get_cursor_from_file(filepath: Path, args: list[str] | None = None) -> Curso
 
 
 def _get_works_from_filepaths(
-    filepaths: list[Path], features_cache: AbstractFeaturesCache | None, compile_args: list[str]
+    filepaths: list[Path],
+    features_cache: AbstractFeaturesCache | None,
+    compile_args: list[str],
+    template_matcher: AbstractTemplateMatcher | None = None,
 ) -> list[ASTFeatures]:
     if not filepaths:
         return []
+
+    template_sha256 = template_matcher.sha256 if template_matcher is not None else ""
 
     works = []
     for filepath in filepaths:
         features = None
 
         if features_cache is not None:
-            features = features_cache.get_features_from_filepath(filepath)
+            features = features_cache.get_features_from_filepath(filepath, template_sha256)
 
         if features is None:
             cursor = get_cursor_from_file(filepath, compile_args)
@@ -74,10 +84,11 @@ def _get_works_from_filepaths(
                 log_err(f"'{filepath}' does not parsed.")
                 continue
 
-            features = get_features(cursor, filepath)
+            features = get_features(cursor, filepath, template_matcher)
             if features.count_of_nodes == 0:
                 codeplag_logger.debug("Skipping the file '%s' due it contains no code.", filepath)
                 continue
+            log_excluded_template_parts(codeplag_logger, filepath, features)
             if features_cache is not None:
                 features_cache.save_features(features)
         works.append(features)
@@ -92,6 +103,7 @@ class CFeaturesGetter(AbstractGetter):
         repo_regexp: str | None = None,
         path_regexp: str | None = None,
         features_cache: AbstractFeaturesCache | None = None,
+        template_matcher: AbstractTemplateMatcher | None = None,
     ) -> None:
         super().__init__(
             extension="cpp",
@@ -99,13 +111,16 @@ class CFeaturesGetter(AbstractGetter):
             repo_regexp=repo_regexp,
             path_regexp=path_regexp,
             features_cache=features_cache,
+            template_matcher=template_matcher,
         )
 
     def get_from_content(self: Self, work_info: WorkInfo) -> ASTFeatures | None:
         features = None
 
         if self.features_cache is not None:
-            features = self.features_cache.get_features_from_work_info(work_info)
+            features = self.features_cache.get_features_from_work_info(
+                work_info, self.template_sha256
+            )
 
         if features is None:
             with NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".out", delete=False) as tf:
@@ -119,7 +134,7 @@ class CFeaturesGetter(AbstractGetter):
                 return
 
             # hook for correct filtering info while parsing source code
-            features = get_features(cursor, tf_path)
+            features = get_features(cursor, tf_path, self.template_matcher)
             tf_path.unlink()
             if features.count_of_nodes == 0:
                 self.logger.debug(
@@ -128,6 +143,7 @@ class CFeaturesGetter(AbstractGetter):
                 return None
             features.filepath = work_info.link
             features.modify_date = work_info.commit.date
+            log_excluded_template_parts(self.logger, work_info.link, features)
             if self.features_cache is not None:
                 self.features_cache.save_features(features)
 
@@ -138,7 +154,9 @@ class CFeaturesGetter(AbstractGetter):
             return []
 
         self.logger.debug(f"{GET_FRAZE} files")
-        return _get_works_from_filepaths(files, self.features_cache, COMPILE_ARGS)
+        return _get_works_from_filepaths(
+            files, self.features_cache, COMPILE_ARGS, self.template_matcher
+        )
 
     def get_works_from_dir(self: Self, directory: Path) -> list[ASTFeatures]:
         filepaths = get_files_path_from_directory(
@@ -147,4 +165,6 @@ class CFeaturesGetter(AbstractGetter):
             path_regexp=self.path_regexp,
         )
 
-        return _get_works_from_filepaths(filepaths, self.features_cache, COMPILE_ARGS)
+        return _get_works_from_filepaths(
+            filepaths, self.features_cache, COMPILE_ARGS, self.template_matcher
+        )

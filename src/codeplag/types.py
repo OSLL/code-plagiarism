@@ -86,6 +86,8 @@ class ASTFeatures:
     structure: list[NodeStructurePlace] = field(default_factory=list)
     tokens: list[int] = field(default_factory=list)
     tokens_pos: list[NodeCodePlace] = field(default_factory=list)
+    template_sha256: str = ""
+    template_head_nodes: list[str] = field(default_factory=list)
 
     def __post_init__(self: Self) -> None:
         if isinstance(self.filepath, Path) and self.filepath.exists():
@@ -136,6 +138,9 @@ class ASTFeaturesDict(TypedDict):
     tokens: list[int]
     tokens_pos: list[NodeCodePlaceDict]
     modify_date: str
+    # Documents saved before the template filtering feature may lack these fields
+    template_sha256: NotRequired[str]
+    template_head_nodes: NotRequired[list[str]]
 
 
 # ----------------------------------------------------------------------------
@@ -161,20 +166,18 @@ class FullCompareInfo(NamedTuple):
     first_sha256: str
     first_path: str | Path
     first_heads: list[str]
+    first_template_heads: list[str]
     second_modify_date: str
     second_sha256: str
     second_path: str | Path
     second_heads: list[str]
+    second_template_heads: list[str]
     fast: FastCompareInfo
     structure: StructureCompareInfo
 
 
-# Exceptions and errors
+# Exit codes
 # ----------------------------------------------------------------------------
-
-
-class CLIException(Exception):
-    """A common exception occurred while using CLI."""
 
 
 class ExitCode(IntEnum):

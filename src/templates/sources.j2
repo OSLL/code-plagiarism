@@ -77,6 +77,13 @@
                         <td>{{ same_percentages[work_path] }}</td>
                     {% endif %}
                 </tr>
+                {% if work_path in template_heads %}
+                <tr class="table__row">
+                    <td colspan="2">
+                        {{ _("Excluded as template parts") }}: {{ template_heads[work_path] | join(", ") }}
+                    </td>
+                </tr>
+                {% endif %}
             </table>
             <div align="center">
             <table align="center" style="display: inline-table;">

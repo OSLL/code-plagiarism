@@ -277,12 +277,19 @@ class MongoFeaturesCache(AbstractFeaturesCache):
     def get_features(self: Self, work: ASTFeatures) -> ASTFeatures | None:
         """Get work metadata from MongoDB cache if relevant.
 
+        The cached features are used only if the file has not been modified
+        since caching and the same template was used for filtering.
+
         Args:
             work (ASTFeatures): Contains work metadata.
         """
         features = self.repository.get_features(work)
 
-        if features and features.modify_date == work.modify_date:
+        if (
+            features
+            and features.modify_date == work.modify_date
+            and features.template_sha256 == work.template_sha256
+        ):
             return features
         else:
             return None

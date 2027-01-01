@@ -14,6 +14,7 @@ from codeplag.consts import (
     UTIL_NAME,
 )
 from codeplag.featurescache import AbstractFeaturesCache
+from codeplag.templatefilter import AbstractTemplateMatcher
 from codeplag.types import ASTFeatures, Extension, Extensions
 from webparsers.github_parser import GitHubParser
 from webparsers.types import WorkInfo
@@ -85,6 +86,24 @@ def set_sha256(get_features_func: Callable[P, ASTFeatures]) -> Callable[P, ASTFe
     return wrapper
 
 
+def log_excluded_template_parts(
+    logger: logging.Logger, filepath: Path | str, features: ASTFeatures
+) -> None:
+    """Logs top-level nodes of the work recognized as template parts.
+
+    Args:
+        logger (logging.Logger): Logger of the getter.
+        filepath (Path | str): Path or link to the checked work.
+        features (ASTFeatures): Features of the checked work.
+    """
+    if features.template_head_nodes:
+        logger.debug(
+            "Excluded as template parts from '%s': %s.",
+            filepath,
+            ", ".join(features.template_head_nodes),
+        )
+
+
 class AbstractGetter(ABC):
     def __init__(
         self: Self,
@@ -93,11 +112,14 @@ class AbstractGetter(ABC):
         repo_regexp: str | None = None,
         path_regexp: str | None = None,
         features_cache: AbstractFeaturesCache | None = None,
+        template_matcher: AbstractTemplateMatcher | None = None,
     ) -> None:
         self.logger = logger if logger is not None else logging.getLogger(UTIL_NAME)
         self.extension: Extension = extension
         self.github_parser: GitHubParser | None = None
         self.features_cache: AbstractFeaturesCache | None = features_cache
+        self.template_matcher: AbstractTemplateMatcher | None = template_matcher
+        self.template_sha256: str = template_matcher.sha256 if template_matcher is not None else ""
 
         try:
             if repo_regexp is not None:

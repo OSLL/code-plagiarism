@@ -43,8 +43,8 @@ Key targets:
 
 | Command | Purpose |
 |---|---|
-| `make docker-test` | Run unit tests (pytest) in Docker |
-| `make docker-autotest` | Run autotests in Docker (requires `.env` with a GitHub token) |
+| `make docker-test` | Run unit tests (pytest) in Docker. The launch takes about 15 seconds with the assembled image. |
+| `make docker-autotest` | Run autotests in Docker (requires `.env` with a GitHub token). The launch takes about 5 minutes. |
 | `make docker-build-package` | Build the Debian package in Docker |
 | `make docker-image` / `make docker-run` | Build/run the utility container (`ALL=1`, `REBUILD=1` options) |
 | `make docker-test-mongo-run` / `docker-test-mongo-stop` | Manage the MongoDB test container |
@@ -60,11 +60,20 @@ Key targets:
   applicable). Do **not use `typing.Any`** — prefer precise types,
   `Protocol`, `TypeVar`, overloads, or `object`/unions. Use `Any` only as a
   last resort and only when there is no typed alternative, ideally with a brief comment explaining why;
+- For dict types that are used more than once (in signatures, return values,
+  and variables), prefer **named type aliases** over inline plain `dict[...]`
+  annotations to improve readability, e.g. `TemplateHeads = dict[str, list[str]]`;
+  see `SamePartsOfAll`, `CntHeadNodes`, `TemplateHeads` in
+  `src/codeplag/handlers/report.py` and `SameFuncs` in `src/codeplag/types.py`;
 - Linting is enforced by **ruff** (see `[tool.ruff]` in `pyproject.toml`). Note that `ANN401` (`Any`) is ignored by ruff — still avoid `Any` per the rule above;
 - Type checking is configured via **pyright** (`[tool.pyright]`, standard
   mode) and pre-commit hooks;
 - Public functions/classes should have docstrings in Google style;
-- Run `make pre-commit` before committing.
+- Run `pre-commit run --all-files` before committing;
+- After pre-commit, update the translations with `make translate-update` and
+  review the resulting diff for messages that require additional translations
+  (new or changed `msgid`s with empty `msgstr` in
+  `locales/translations/*/LC_MESSAGES/codeplag.po`);
 
 ## Testing
 

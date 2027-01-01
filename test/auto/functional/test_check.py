@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import pytest
 from const import REPORTS_FOLDER
@@ -157,7 +158,45 @@ def test_check_failed_when_repo_regexp_provided_without_required_args(
 )
 def test_check_failed_when_path_regexp_provided_without_required_args(
     cmd: list[str],
-):
+) -> None:
     result = run_check(cmd + ["--path-regexp", "something"])
+
+    result.assert_argparse_error()
+
+
+def test_check_with_template(tmp_path: Path) -> None:
+    template_path = tmp_path / "template.py"
+    template_path.write_text('def main():\n    print("Введите два числа:")\n', encoding="utf-8")
+
+    student_code = (
+        'def main():\n    print("Введите два числа:")\n\n\ndef solve(n):\n    return n * 2\n'
+    )
+    first_path = tmp_path / "student1.py"
+    second_path = tmp_path / "student2.py"
+    first_path.write_text(student_code, encoding="utf-8")
+    second_path.write_text(student_code, encoding="utf-8")
+
+    result = run_check(["--files", first_path, second_path, "--template", template_path])
+
+    result.assert_found_similarity()
+    stdout = result.cmd_res.stdout.decode("utf-8")
+    assert "Excluded as template parts" in stdout
+    assert "main[1]" in stdout
+
+
+def test_check_failed_when_template_extension_mismatch(tmp_path: Path) -> None:
+    template_path = tmp_path / "template.cpp"
+    template_path.write_text("int main() { return 0; }\n", encoding="utf-8")
+
+    result = run_check(["--files", PY_FILES[0], "--template", template_path])
+
+    result.assert_argparse_error()
+
+
+def test_check_failed_when_template_has_syntax_error(tmp_path: Path) -> None:
+    template_path = tmp_path / "template.py"
+    template_path.write_text("def broken(:\n", encoding="utf-8")
+
+    result = run_check(["--files", PY_FILES[0], "--template", template_path])
 
     result.assert_argparse_error()

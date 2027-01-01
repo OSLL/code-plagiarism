@@ -4,6 +4,7 @@ from clang.cindex import Cursor, TokenKind
 
 from codeplag.cplag.const import IGNORE, OPERATORS
 from codeplag.getfeatures import set_sha256
+from codeplag.templatefilter import AbstractTemplateMatcher
 from codeplag.types import ASTFeatures, NodeStructurePlace
 
 
@@ -20,7 +21,19 @@ def get_not_ignored(tree: Cursor, src: Path | str) -> list[Cursor]:
     return parsed_nodes
 
 
-def generic_visit(node: Cursor, features: ASTFeatures, curr_depth: int = 0) -> None:
+def generic_visit(
+    node: Cursor,
+    features: ASTFeatures,
+    curr_depth: int = 0,
+    template_matcher: AbstractTemplateMatcher | None = None,
+) -> None:
+    if curr_depth > 0:
+        if template_matcher is not None and template_matcher.is_template_node(node):
+            if curr_depth == 1:
+                features.template_head_nodes.append(node.spelling)
+            return
+        features.tokens.append(node.kind.value)
+
     if curr_depth == 0:
         children = get_not_ignored(node, features.filepath)
     else:
@@ -36,13 +49,18 @@ def generic_visit(node: Cursor, features: ASTFeatures, curr_depth: int = 0) -> N
             features.head_nodes.append(token_name)
     else:
         for child in children:
-            features.tokens.append(child.kind.value)
-            generic_visit(child, features, curr_depth + 1)
+            generic_visit(child, features, curr_depth + 1, template_matcher)
 
 
 @set_sha256
-def get_features(tree: Cursor, filepath: Path | str = "") -> ASTFeatures:
+def get_features(
+    tree: Cursor,
+    filepath: Path | str = "",
+    template_matcher: AbstractTemplateMatcher | None = None,
+) -> ASTFeatures:
     features = ASTFeatures(filepath or tree.displayname)
+    if template_matcher is not None:
+        features.template_sha256 = template_matcher.sha256
     for token in tree.get_tokens():
         if token.kind == TokenKind.PUNCTUATION and token.spelling in OPERATORS:  # type: ignore
             features.operators[token.spelling] += 1
@@ -51,7 +69,7 @@ def get_features(tree: Cursor, filepath: Path | str = "") -> ASTFeatures:
         if token.kind == TokenKind.LITERAL:  # type: ignore
             features.literals[token.spelling] += 1
 
-    generic_visit(tree, features)
+    generic_visit(tree, features, template_matcher=template_matcher)
 
     return features
 
