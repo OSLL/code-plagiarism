@@ -49,6 +49,7 @@ class Elements(TypedDict):
 SamePartsOfAll = dict[str, dict[str, Elements]]
 CntHeadNodes = dict[str, int]
 ResultingSamePercentages = dict[str, float]
+TemplateHeads = dict[str, list[str]]
 
 
 def html_report_create(
@@ -298,9 +299,10 @@ def _search_sources(
     compare_results: pd.DataFrame | ReportRepository,
     extract_func: Callable,
     threshold: int = DEFAULT_THRESHOLD,
-) -> tuple[SamePartsOfAll, CntHeadNodes]:
+) -> tuple[SamePartsOfAll, CntHeadNodes, TemplateHeads]:
     same_parts_of_all: SamePartsOfAll = defaultdict(lambda: {})
     cnt_head_nodes: CntHeadNodes = {}
+    template_heads: TemplateHeads = {}
     for compare_info, same_parts_of_second, same_parts_of_first in _get_parsed_line(
         compare_results, extract_func, threshold, include_funcs_less_threshold=False
     ):
@@ -313,6 +315,14 @@ def _search_sources(
             if path in cnt_head_nodes:
                 continue
             cnt_head_nodes[path] = len(heads)
+        for path, heads in zip(
+            (compare_info.first_path, compare_info.second_path),
+            (compare_info.first_template_heads, compare_info.second_template_heads),
+            strict=True,
+        ):
+            path = str(path)
+            if path not in template_heads and heads:
+                template_heads[path] = heads
         for first_path, second_path, same_parts in (
             (compare_info.first_path, compare_info.second_path, same_parts_of_second),
             (compare_info.second_path, compare_info.first_path, same_parts_of_first),
@@ -335,7 +345,7 @@ def _search_sources(
             if element["cnt_elements"] == 0:
                 del same_parts_of_all[first_path][second_path]
 
-    return {k: v for k, v in same_parts_of_all.items() if v}, cnt_head_nodes
+    return {k: v for k, v in same_parts_of_all.items() if v}, cnt_head_nodes, template_heads
 
 
 def _create_general_report(
@@ -392,7 +402,9 @@ def _create_sources_report(
     language: Language = DEFAULT_LANGUAGE,
     paths: tuple[str, str] | None = None,
 ) -> None:
-    data, cnt_head_nodes = _search_sources(compare_results, extract_func, threshold)
+    data, cnt_head_nodes, template_heads = _search_sources(
+        compare_results, extract_func, threshold
+    )
     same_percentages = _get_resulting_same_percentages(data, cnt_head_nodes)
     if paths is not None:
         first_root_path_sim = calculate_sources_total_similarity(same_percentages, paths[0])
@@ -407,6 +419,7 @@ def _create_sources_report(
         template.render(
             data=data,
             same_percentages=same_percentages,
+            template_heads=template_heads,
             threshold=threshold,
             language=language,
             enumerate=enumerate,

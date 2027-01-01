@@ -43,6 +43,7 @@ from codeplag.getfeatures import AbstractGetter
 from codeplag.logger import codeplag_logger as logger
 from codeplag.pyplag.utils import PyFeaturesGetter
 from codeplag.reporters import AbstractReporter, CSVReporter
+from codeplag.templatefilter import AbstractTemplateMatcher
 from codeplag.types import (
     ASTFeatures,
     ExitCode,
@@ -69,6 +70,7 @@ class WorksComparator:
         mode: Mode = DEFAULT_MODE,
         set_github_parser: bool = False,
         all_branches: bool = False,
+        template_matcher: AbstractTemplateMatcher | None = None,
     ) -> None:
         """Initializes a `FeaturesGetter` and sets settings from the settings config file.
 
@@ -82,6 +84,8 @@ class WorksComparator:
             set_github_parser (bool): When True sets GithubParser for search in the GitHub.
             all_branches (bool): When True and the `set_github` option was set,
               searches on all branches of the repository.
+            template_matcher (AbstractTemplateMatcher | None): Matcher of template parts
+              that must be excluded from plagiarism checking.
 
         """
         if extension == "py":
@@ -131,6 +135,7 @@ class WorksComparator:
             repo_regexp=repo_regexp,
             path_regexp=path_regexp,
             features_cache=features_cache,
+            template_matcher=template_matcher,
         )
 
         if set_github_parser:
@@ -400,9 +405,16 @@ class IgnoreThresholdWorksComparator(WorksComparator):
         mode: Mode = DEFAULT_MODE,
         set_github_parser: bool = False,
         all_branches: bool = False,
+        template_matcher: AbstractTemplateMatcher | None = None,
     ) -> None:
         super().__init__(
-            extension, repo_regexp, path_regexp, mode, set_github_parser, all_branches
+            extension,
+            repo_regexp,
+            path_regexp,
+            mode,
+            set_github_parser,
+            all_branches,
+            template_matcher,
         )
         self.threshold = None
 

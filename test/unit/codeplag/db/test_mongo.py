@@ -81,6 +81,8 @@ class TestReportRepository:
         assert compare_info.second_path == first_compare_result.second_path
         assert compare_info.first_heads == first_compare_result.first_heads
         assert compare_info.second_heads == first_compare_result.second_heads
+        assert compare_info.first_template_heads == first_compare_result.first_template_heads
+        assert compare_info.second_template_heads == first_compare_result.second_template_heads
 
         # Compare result with compare info
         assert compare_info is not None
@@ -132,6 +134,8 @@ class TestFeaturesRepository:
         assert result.structure == first_features.structure
         assert result.tokens == first_features.tokens
         assert result.tokens_pos == first_features.tokens_pos
+        assert result.template_sha256 == first_features.template_sha256
+        assert result.template_head_nodes == first_features.template_head_nodes
 
     def test_features_repository_nonexistent_file(
         self: Self, features_repository: FeaturesRepository, third_features: ASTFeatures
@@ -260,3 +264,19 @@ class TestMongoFeaturesCache:
         result = mongo_features_cache.get_features(modified_features)
 
         assert result is None
+
+    def test_read_after_template_change(
+        self: Self,
+        mongo_features_cache: MongoFeaturesCache,
+        first_features: ASTFeatures,
+    ) -> None:
+        mongo_features_cache.save_features(first_features)
+        with_template = dataclasses.replace(first_features, template_sha256="template-sha256")
+
+        assert mongo_features_cache.get_features(with_template) is None
+        assert mongo_features_cache.get_features(first_features) is not None
+
+        mongo_features_cache.save_features(with_template)
+
+        assert mongo_features_cache.get_features(first_features) is None
+        assert mongo_features_cache.get_features(with_template) is not None

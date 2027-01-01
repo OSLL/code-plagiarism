@@ -17,10 +17,12 @@ from codeplag.consts import (
     NGRAMS_LENGTH_CHOICE,
     REPORT_TYPE_CHOICE,
     REPORTS_EXTENSION_CHOICE,
+    SUPPORTED_EXTENSIONS,
     UTIL_NAME,
     UTIL_VERSION,
     WORKERS_CHOICE,
 )
+from codeplag.templatefilter import TemplateError, build_template_matcher
 from codeplag.types import Settings
 from webparsers.types import GitHubContentUrl
 
@@ -295,6 +297,17 @@ class CodeplagCLI(argparse.ArgumentParser):
             action="store_true",
             help=_("Ignore the threshold when checking of works."),
         )
+        check.add_argument(
+            "--template",
+            metavar="FILE",
+            type=FilePath,
+            help=_(
+                "Path to a file with template functions for the checked type of work. "
+                "Functions of checked works that fully match the template functions "
+                "are recognized as template parts and excluded from plagiarism checking. "
+                "One file is provided per check."
+            ),
+        )
 
         check_required = check.add_argument_group("required options")
         check_required.add_argument(
@@ -452,6 +465,21 @@ class CodeplagCLI(argparse.ArgumentParser):
                         "'github-user', or 'github-urls' options."
                     )
                 )
+            elif parsed_args.template is not None:
+                if not any(
+                    pattern.search(parsed_args.template.name)
+                    for pattern in SUPPORTED_EXTENSIONS[parsed_args.extension]
+                ):
+                    self.error(
+                        _(
+                            "The template file '{template}' does not match the "
+                            "provided extension '{extension}'."
+                        ).format(template=parsed_args.template, extension=parsed_args.extension)
+                    )
+                try:
+                    build_template_matcher(parsed_args.template)
+                except TemplateError as err:
+                    self.error(str(err))
         elif (
             root == "report"
             and command == "create"

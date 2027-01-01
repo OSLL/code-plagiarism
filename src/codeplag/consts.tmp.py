@@ -61,6 +61,8 @@ CSV_REPORT_COLUMNS: Final[tuple[str, ...]] = (
     "second_path",
     "first_heads",
     "second_heads",
+    "first_template_heads",
+    "second_template_heads",
     "jakkar",
     "operators",
     "keywords",

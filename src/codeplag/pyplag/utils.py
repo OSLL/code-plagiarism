@@ -10,11 +10,13 @@ from codeplag.featurescache import AbstractFeaturesCache
 from codeplag.getfeatures import (
     AbstractGetter,
     get_files_path_from_directory,
+    log_excluded_template_parts,
     set_sha256,
 )
 from codeplag.logger import codeplag_logger as logger
 from codeplag.logger import log_err
 from codeplag.pyplag.astwalkers import ASTWalker
+from codeplag.templatefilter import AbstractTemplateMatcher
 from codeplag.types import ASTFeatures
 from webparsers.types import WorkInfo
 
@@ -92,36 +94,47 @@ def get_ast_from_filename(filepath: Path) -> ast.Module | None:
 
 
 @set_sha256
-def get_features_from_ast(tree: ast.Module, filepath: Path | str) -> ASTFeatures:
+def get_features_from_ast(
+    tree: ast.Module,
+    filepath: Path | str,
+    template_matcher: AbstractTemplateMatcher | None = None,
+) -> ASTFeatures:
     features = ASTFeatures(filepath)
-    walker = ASTWalker(features)
+    if template_matcher is not None:
+        features.template_sha256 = template_matcher.sha256
+    walker = ASTWalker(features, template_matcher)
     walker.visit(tree)
 
     return features
 
 
 def _get_works_from_filepaths(
-    filenames: list[Path], features_cache: AbstractFeaturesCache | None
+    filenames: list[Path],
+    features_cache: AbstractFeaturesCache | None,
+    template_matcher: AbstractTemplateMatcher | None = None,
 ) -> list[ASTFeatures]:
     if not filenames:
         return []
+
+    template_sha256 = template_matcher.sha256 if template_matcher is not None else ""
 
     works = []
     for filename in filenames:
         features = None
 
         if features_cache is not None:
-            features = features_cache.get_features_from_filepath(filename)
+            features = features_cache.get_features_from_filepath(filename, template_sha256)
 
         if features is None:
             tree = get_ast_from_filename(filename)
             if not tree:
                 continue
 
-            features = get_features_from_ast(tree, filename)
+            features = get_features_from_ast(tree, filename, template_matcher)
             if features.count_of_nodes == 0:
                 logger.debug("Skipping the file '%s' due it contains no code.", filename)
                 continue
+            log_excluded_template_parts(logger, filename, features)
             if features_cache is not None:
                 features_cache.save_features(features)
         works.append(features)
@@ -136,6 +149,7 @@ class PyFeaturesGetter(AbstractGetter):
         repo_regexp: str | None = None,
         path_regexp: str | None = None,
         features_cache: AbstractFeaturesCache | None = None,
+        template_matcher: AbstractTemplateMatcher | None = None,
     ) -> None:
         super().__init__(
             extension="py",
@@ -143,24 +157,28 @@ class PyFeaturesGetter(AbstractGetter):
             repo_regexp=repo_regexp,
             path_regexp=path_regexp,
             features_cache=features_cache,
+            template_matcher=template_matcher,
         )
 
     def get_from_content(self: Self, work_info: WorkInfo) -> ASTFeatures | None:
         features = None
 
         if self.features_cache is not None:
-            features = self.features_cache.get_features_from_work_info(work_info)
+            features = self.features_cache.get_features_from_work_info(
+                work_info, self.template_sha256
+            )
 
         if features is None:
             tree = get_ast_from_content(work_info.code, work_info.link)
             if tree is not None:
-                features = get_features_from_ast(tree, work_info.link)
+                features = get_features_from_ast(tree, work_info.link, self.template_matcher)
                 if features.count_of_nodes == 0:
                     self.logger.debug(
                         "Skipping the file '%s' due it contains no code.", work_info.link
                     )
                     return None
                 features.modify_date = work_info.commit.date
+                log_excluded_template_parts(self.logger, work_info.link, features)
                 if self.features_cache is not None:
                     self.features_cache.save_features(features)
             else:
@@ -175,7 +193,7 @@ class PyFeaturesGetter(AbstractGetter):
             return []
 
         self.logger.debug(f"{GET_FRAZE} files")
-        return _get_works_from_filepaths(files, self.features_cache)
+        return _get_works_from_filepaths(files, self.features_cache, self.template_matcher)
 
     def get_works_from_dir(self: Self, directory: Path) -> list[ASTFeatures]:
         filepaths = get_files_path_from_directory(
@@ -184,4 +202,4 @@ class PyFeaturesGetter(AbstractGetter):
             path_regexp=self.path_regexp,
         )
 
-        return _get_works_from_filepaths(filepaths, self.features_cache)
+        return _get_works_from_filepaths(filepaths, self.features_cache, self.template_matcher)

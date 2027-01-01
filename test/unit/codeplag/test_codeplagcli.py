@@ -78,6 +78,15 @@ def test_file_path_bad(path: str):
         ],
         ["check", "--extension", "py", "--files", "setup.py", "setup.py"],
         ["check", "--extension", "pypy"],
+        [
+            "check",
+            "--extension",
+            "py",
+            "--files",
+            "setup.py",
+            "--template",
+            "test/unit/codeplag/cplag/data/sample1.cpp",
+        ],
     ],
     ids=[
         "Twice repeated directory.",
@@ -85,12 +94,37 @@ def test_file_path_bad(path: str):
         "Twice repeated GitHub file.",
         "Twice repeated file.",
         "Invalid extension.",
+        "Template extension does not match the extension.",
     ],
 )
 def test_get_parsed_args_failed(args: list[str]):
     codeplagcli = CodeplagCLI()
     with pytest.raises(SystemExit):
         codeplagcli.parse_args(args=args)
+
+
+@pytest.mark.parametrize(
+    "template_content",
+    ["def broken(:\n", "x = 1\nprint(x)\n"],
+    ids=["Template with syntax errors.", "Template without function definitions."],
+)
+def test_get_parsed_args_failed_bad_template(tmp_path: Path, template_content: str) -> None:
+    template_path = tmp_path / "template.py"
+    template_path.write_text(template_content, encoding="utf-8")
+
+    codeplagcli = CodeplagCLI()
+    with pytest.raises(SystemExit):
+        codeplagcli.parse_args(
+            args=[
+                "check",
+                "--extension",
+                "py",
+                "--files",
+                "setup.py",
+                "--template",
+                str(template_path),
+            ]
+        )
 
 
 @pytest.mark.parametrize(
@@ -134,12 +168,30 @@ def test_get_parsed_args_failed(args: list[str]):
                 "second_root_path": "webparsers",
             },
         ),
+        (
+            [
+                "check",
+                "--extension",
+                "py",
+                "--files",
+                "setup.py",
+                "--template",
+                "test/unit/codeplag/data/test1.py",
+            ],
+            {
+                "extension": "py",
+                "root": "check",
+                "files": [Path("setup.py").absolute()],
+                "template": Path("test/unit/codeplag/data/test1.py").absolute(),
+            },
+        ),
     ],
     ids=[
         "Only extension provided.",
         "Extension and one file provided.",
         "Create general report from all records.",
         "Create general report from selected records.",
+        "Extension and template provided.",
     ],
 )
 def test_get_parsed_args(args: list[str], expected: argparse.Namespace):

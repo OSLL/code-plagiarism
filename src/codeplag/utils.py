@@ -14,6 +14,7 @@ from codeplag.handlers.report import (
 )
 from codeplag.handlers.settings import settings_modify, settings_show
 from codeplag.logger import codeplag_logger as logger
+from codeplag.templatefilter import build_template_matcher
 from codeplag.types import ExitCode, ReportType
 
 
@@ -41,6 +42,10 @@ class CodeplagEngine:
                 comparator_class = IgnoreThresholdWorksComparator
             else:
                 comparator_class = WorksComparator
+            template_path: Path | None = parsed_args.pop("template", None)
+            template_matcher = (
+                build_template_matcher(template_path) if template_path is not None else None
+            )
             self.comparator: WorksComparator = comparator_class(
                 extension=parsed_args.pop("extension"),
                 repo_regexp=parsed_args.pop("repo_regexp", None),
@@ -48,6 +53,7 @@ class CodeplagEngine:
                 mode=parsed_args.pop("mode", DEFAULT_MODE),
                 set_github_parser=bool(self.github_urls or self.github_user),
                 all_branches=parsed_args.pop("all_branches", False),
+                template_matcher=template_matcher,
             )
 
             self.files: list[Path] = parsed_args.pop("files", [])

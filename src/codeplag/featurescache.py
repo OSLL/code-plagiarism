@@ -1,6 +1,6 @@
 """MIT License.
 
-Written 2025 by Ivan Volkov, Daniil Lokosov
+Written 2025-2026 by Ivan Volkov, Daniil Lokosov, Artyom Semidolin
 """
 
 from abc import ABC, abstractmethod
@@ -27,15 +27,21 @@ class AbstractFeaturesCache(ABC):
     @abstractmethod
     def get_features(self: Self, work: ASTFeatures) -> ASTFeatures | None: ...
 
-    def get_features_from_filepath(self: Self, filepath: Path) -> ASTFeatures | None:
+    def get_features_from_filepath(
+        self: Self, filepath: Path, template_sha256: str = ""
+    ) -> ASTFeatures | None:
         work = ASTFeatures(filepath)
         work.sha256 = work.get_sha256()
+        work.template_sha256 = template_sha256
 
         return self.get_features(work)
 
-    def get_features_from_work_info(self: Self, work_info: WorkInfo) -> ASTFeatures | None:
+    def get_features_from_work_info(
+        self: Self, work_info: WorkInfo, template_sha256: str = ""
+    ) -> ASTFeatures | None:
         work = ASTFeatures(work_info.link)
         work.modify_date = work_info.commit.date
+        work.template_sha256 = template_sha256
 
         return self.get_features(work)
 
@@ -70,6 +76,8 @@ def serialize_features_to_dict(work: ASTFeatures) -> ASTFeaturesDict:
         "structure": list(map(serialize_node_structure_place_to_dict, work.structure)),
         "tokens": work.tokens,
         "tokens_pos": list(map(serialize_node_code_place_to_dict, work.tokens_pos)),
+        "template_sha256": work.template_sha256,
+        "template_head_nodes": work.template_head_nodes,
     }
 
 
@@ -96,6 +104,8 @@ def deserialize_features_from_dict(work_dict: ASTFeaturesDict) -> ASTFeatures:
         structure=list(map(deserialize_node_structure_place_from_dict, work_dict["structure"])),
         tokens=work_dict["tokens"],
         tokens_pos=list(map(deserialize_node_code_place_from_dict, work_dict["tokens_pos"])),
+        template_sha256=work_dict.get("template_sha256", ""),
+        template_head_nodes=list(work_dict.get("template_head_nodes", [])),
     )
 
     features.modify_date = work_dict["modify_date"]

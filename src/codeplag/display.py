@@ -178,6 +178,13 @@ def print_compare_result(
     )
 
     print("May be similar:", message, end="\n\n", sep="\n")
+    if compare_info.first_template_heads or compare_info.second_template_heads:
+        print("Excluded as template parts:")
+        if compare_info.first_template_heads:
+            print(f"  {compare_info.first_path}: {', '.join(compare_info.first_template_heads)}")
+        if compare_info.second_template_heads:
+            print(f"  {compare_info.second_path}: {', '.join(compare_info.second_template_heads)}")
+        print()
     main_metrics_df = pd.DataFrame(
         [compare_info.fast],
         index=np.array(["Similarity"]),

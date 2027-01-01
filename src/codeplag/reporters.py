@@ -124,6 +124,8 @@ def serialize_compare_result(compare_info: FullCompareInfo) -> pd.DataFrame:
             "struct_similarity": compare_info.structure.similarity,
             "first_heads": [compare_info.first_heads],
             "second_heads": [compare_info.second_heads],
+            "first_template_heads": [compare_info.first_template_heads],
+            "second_template_heads": [compare_info.second_template_heads],
             "compliance_matrix": [compare_info.structure.compliance_matrix.tolist()],
         },
         dtype=object,
@@ -142,10 +144,12 @@ def deserialize_compare_result(compare_result: pd.Series) -> FullCompareInfo:
         first_sha256=compare_result.first_sha256,
         first_path=_deserialize_path(compare_result.first_path),
         first_heads=_deserialize_head_nodes(compare_result.first_heads),
+        first_template_heads=_deserialize_template_heads(compare_result, "first_template_heads"),
         second_modify_date=compare_result.second_modify_date,
         second_sha256=compare_result.second_sha256,
         second_path=_deserialize_path(compare_result.second_path),
         second_heads=_deserialize_head_nodes(compare_result.second_heads),
+        second_template_heads=_deserialize_template_heads(compare_result, "second_template_heads"),
         fast=FastCompareInfo(
             jakkar=float(compare_result.jakkar),
             operators=float(compare_result.operators),
@@ -167,10 +171,12 @@ def serialize_compare_result_to_dict(compare_info: FullCompareInfo) -> dict:
         "first_sha256": compare_info.first_sha256,
         "first_path": str(compare_info.first_path),
         "first_heads": compare_info.first_heads,
+        "first_template_heads": compare_info.first_template_heads,
         "second_modify_date": compare_info.second_modify_date,
         "second_sha256": compare_info.second_sha256,
         "second_path": str(compare_info.second_path),
         "second_heads": compare_info.second_heads,
+        "second_template_heads": compare_info.second_template_heads,
         "compare_result": {
             "fast": dict(
                 zip(
@@ -197,10 +203,12 @@ def deserialize_compare_result_from_dict(result: dict) -> FullCompareInfo:
         first_modify_date=result["first_modify_date"],
         first_sha256=result["first_sha256"],
         first_heads=result["first_heads"],
+        first_template_heads=result.get("first_template_heads", []),
         first_path=_deserialize_path(result["first_path"]),
         second_modify_date=result["second_modify_date"],
         second_sha256=result["second_sha256"],
         second_heads=result["second_heads"],
+        second_template_heads=result.get("second_template_heads", []),
         second_path=_deserialize_path(result["second_path"]),
         fast=FastCompareInfo(
             jakkar=float(fast_d["jakkar"]),
@@ -221,6 +229,14 @@ def _deserialize_head_nodes(head_nodes: str) -> list[str]:
     if not head_nodes_without_brackets:
         return []
     return [head[1:-1] for head in head_nodes_without_brackets.split(", ")]
+
+
+def _deserialize_template_heads(compare_result: pd.Series, field: str) -> list[str]:
+    # Reports created before the template filtering feature have no these columns
+    value = compare_result.get(field)
+    if value is None:
+        return []
+    return _deserialize_head_nodes(str(value))
 
 
 def _deserialize_path(path: str) -> str | Path:

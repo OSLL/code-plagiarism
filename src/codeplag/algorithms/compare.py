@@ -110,10 +110,12 @@ def compare_works(
     return FullCompareInfo(
         date=datetime.now().strftime("%d/%m/%Y %H:%M:%S"),
         first_heads=features1.head_nodes,
+        first_template_heads=features1.template_head_nodes,
         first_modify_date=features1.modify_date,
         first_sha256=features1.sha256,
         first_path=features1.filepath,
         second_heads=features2.head_nodes,
+        second_template_heads=features2.template_head_nodes,
         second_modify_date=features2.modify_date,
         second_sha256=features2.sha256,
         second_path=features2.filepath,

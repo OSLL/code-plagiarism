@@ -17,47 +17,47 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: src/codeplag/codeplagcli.py:46
+#: src/codeplag/codeplagcli.py:48
 #, python-brace-format
 msgid "You cannot specify the same value multiple times. You provided '{values}'."
 msgstr ""
 "Нельзя указать одно и тоже значение несколько раз. Было указано "
 "'{values}'."
 
-#: src/codeplag/codeplagcli.py:63
+#: src/codeplag/codeplagcli.py:65
 msgid "Enter MongoDB password: "
 msgstr "Введите пароль от MongoDB: "
 
-#: src/codeplag/codeplagcli.py:73
+#: src/codeplag/codeplagcli.py:75
 #, python-brace-format
 msgid "Directory '{path}' not found or not a directory."
 msgstr "Каталог '{path}' не найден или он не является каталогом."
 
-#: src/codeplag/codeplagcli.py:86
+#: src/codeplag/codeplagcli.py:88
 #, python-brace-format
 msgid "File '{path}' not found or not a file."
 msgstr "Файл '{path}' не найден или он не является файлом."
 
-#: src/codeplag/codeplagcli.py:98
+#: src/codeplag/codeplagcli.py:100
 #, python-brace-format
 msgid "Modifies and shows static settings of the '{util_name}' util."
 msgstr "Изменение и отображение статических настроек утилиты '{util_name}'."
 
-#: src/codeplag/codeplagcli.py:104
+#: src/codeplag/codeplagcli.py:106
 #, python-brace-format
 msgid "Settings commands of the '{util_name}' util."
 msgstr "Команды настройки утилиты '{util_name}'."
 
-#: src/codeplag/codeplagcli.py:113
+#: src/codeplag/codeplagcli.py:115
 #, python-brace-format
 msgid "Manage the '{util_name}' util settings."
 msgstr "Модификация настроек утилиты '{util_name}'."
 
-#: src/codeplag/codeplagcli.py:118
+#: src/codeplag/codeplagcli.py:120
 msgid "Path to the environment file with GitHub access token."
 msgstr "Путь к файлу окружения с токеном доступа к GitHub."
 
-#: src/codeplag/codeplagcli.py:125
+#: src/codeplag/codeplagcli.py:127
 msgid ""
 "If defined, then saves reports about suspect works into provided file or "
 "directory. If directory by provided path doesn't exists than saves "
@@ -66,10 +66,10 @@ msgid ""
 msgstr ""
 "Если значение определено, то сохраняет отчеты о подозрительных работах в "
 "указанный файл или папку. Если каталог по указанному пути не существует, "
-"то сохраняет отчеты в файл. Используется только при установке для '--reports_extension' значения 'csv'. "
-"Для сброса укажите пустую строку."
+"то сохраняет отчеты в файл. Используется только при установке для '--"
+"reports_extension' значения 'csv'. Для сброса укажите пустую строку."
 
-#: src/codeplag/codeplagcli.py:137
+#: src/codeplag/codeplagcli.py:139
 msgid ""
 "When provided 'csv' saves similar works compare info into csv file. When "
 "provided 'mongo' saves similar works compare info and works metadata into"
@@ -79,11 +79,11 @@ msgstr ""
 " csv файл. При заданном значении 'mongo' сохраняет результаты сравнения "
 "схожих работ и метаданные работ в MongoDB."
 
-#: src/codeplag/codeplagcli.py:147
+#: src/codeplag/codeplagcli.py:149
 msgid "Show progress of searching plagiarism."
 msgstr "Показывать прогресс выполнения поиска схожих работ."
 
-#: src/codeplag/codeplagcli.py:155
+#: src/codeplag/codeplagcli.py:157
 msgid ""
 "When provided '0' show all check works results in the stdout. When "
 "provided '1' show only new found check works results in the stdout. When "
@@ -94,7 +94,7 @@ msgstr ""
 "результаты  проверок. При заданном значении '2' не показывать результаты "
 "проверок в stdout."
 
-#: src/codeplag/codeplagcli.py:166
+#: src/codeplag/codeplagcli.py:168
 msgid ""
 "Threshold of analyzer which classifies two work as same. If this number "
 "is too large, such as 99, then completely matching jobs will be found. "
@@ -107,11 +107,11 @@ msgstr ""
 "будет невелико, например, 50, то будут найдены все работы с минимальным "
 "сходством."
 
-#: src/codeplag/codeplagcli.py:179
+#: src/codeplag/codeplagcli.py:181
 msgid "The maximum depth of the AST structure which play role in calculations."
 msgstr "Максимальная глубина структуры AST, учитываемая при структурном сравнении."
 
-#: src/codeplag/codeplagcli.py:187
+#: src/codeplag/codeplagcli.py:189
 msgid ""
 "The length of N-grams generated to calculate the Jakkar coefficient. A "
 "long length of N-grams reduces the Jakkar coefficient because there are "
@@ -121,11 +121,11 @@ msgstr ""
 "Большая длина N-грамм уменьшает коэффициент Жаккара, поскольку количество"
 " одинаковых последовательностей из двух работ становится меньше."
 
-#: src/codeplag/codeplagcli.py:197
+#: src/codeplag/codeplagcli.py:199
 msgid "The language of help messages, generated reports, errors."
 msgstr "Язык справочных сообщений, сгенерированных отчетов, ошибок."
 
-#: src/codeplag/codeplagcli.py:204
+#: src/codeplag/codeplagcli.py:206
 #, python-brace-format
 msgid ""
 "Sets the threshold for the '{util_name}' util loggers'. Logging messages "
@@ -135,46 +135,46 @@ msgstr ""
 "Сообщения, которые менее серьезны, чем это значение, будут "
 "игнорироваться."
 
-#: src/codeplag/codeplagcli.py:213
+#: src/codeplag/codeplagcli.py:215
 msgid "The maximum number of processes that can be used to compare works."
 msgstr ""
 "Максимальное количество процессов, которые можно задействовать для "
 "сравнения работ."
 
-#: src/codeplag/codeplagcli.py:220
+#: src/codeplag/codeplagcli.py:222
 msgid "The host address of the MongoDB server."
 msgstr "Адрес хоста сервера MongoDB."
 
-#: src/codeplag/codeplagcli.py:226
+#: src/codeplag/codeplagcli.py:228
 msgid "The port of the MongoDB."
 msgstr "Порт MongoDB."
 
-#: src/codeplag/codeplagcli.py:234
+#: src/codeplag/codeplagcli.py:236
 msgid "The username for connecting to the MongoDB server."
 msgstr "Имя пользователя для подключения к серверу MongoDB."
 
-#: src/codeplag/codeplagcli.py:240
+#: src/codeplag/codeplagcli.py:242
 msgid "The password for connecting to the MongoDB server. If empty - hide input."
 msgstr "Пароль для подключения к серверу MongoDB. Если пуст - скрытый ввод."
 
-#: src/codeplag/codeplagcli.py:249
+#: src/codeplag/codeplagcli.py:251
 #, python-brace-format
 msgid "Show the '{util_name}' util settings."
 msgstr "Показать настройки утилиты '{util_name}'."
 
-#: src/codeplag/codeplagcli.py:253
+#: src/codeplag/codeplagcli.py:255
 msgid "Start searching similar works."
 msgstr "Начать поиск схожих работ."
 
-#: src/codeplag/codeplagcli.py:259
+#: src/codeplag/codeplagcli.py:261
 msgid "Absolute or relative path to a local directories with project files."
 msgstr "Абсолютный или относительный путь к локальным папкам с файлами проекта."
 
-#: src/codeplag/codeplagcli.py:269
+#: src/codeplag/codeplagcli.py:271
 msgid "Absolute or relative path to files on a computer."
 msgstr "Абсолютный или относительный путь к файлам на компьютере."
 
-#: src/codeplag/codeplagcli.py:277
+#: src/codeplag/codeplagcli.py:279
 msgid ""
 "Choose one of the following modes of searching plagiarism. The "
 "'many_to_many' mode may require more free memory."
@@ -182,7 +182,7 @@ msgstr ""
 "Выберите один из следующих режимов поиска схожих работ. Режим "
 "'many_to_many' может требовать больше свободной памяти."
 
-#: src/codeplag/codeplagcli.py:288
+#: src/codeplag/codeplagcli.py:290
 msgid ""
 "A regular expression for filtering checked works by name. Used with "
 "options 'directories', 'github-user' and 'github-urls'."
@@ -191,31 +191,43 @@ msgstr ""
 "Используется с аргументами 'directories', 'github-user' или 'github-"
 "project-folders'."
 
-#: src/codeplag/codeplagcli.py:296
+#: src/codeplag/codeplagcli.py:298
 msgid "Ignore the threshold when checking of works."
 msgstr "Игнорировать пороговое значение при проверке работ."
 
-#: src/codeplag/codeplagcli.py:303
+#: src/codeplag/codeplagcli.py:305
+msgid ""
+"Path to a file with template functions for the checked type of work. "
+"Functions of checked works that fully match the template functions are "
+"recognized as template parts and excluded from plagiarism checking. One "
+"file is provided per check."
+msgstr ""
+"Путь к файлу с шаблонными функциями для проверяемого типа работ. Функции "
+"проверяемых работ, которые полностью совпадают с функциями шаблона, "
+"распознаются как шаблонные части и исключаются из проверки на плагиат. "
+"Один файл предоставляется для одной проверки."
+
+#: src/codeplag/codeplagcli.py:316
 msgid "Extension responsible for the analyzed programming language."
 msgstr "Расширение проверяемых работ."
 
-#: src/codeplag/codeplagcli.py:313
+#: src/codeplag/codeplagcli.py:326
 msgid "Searching in all branches."
 msgstr "Поиск по всем веткам."
 
-#: src/codeplag/codeplagcli.py:320
+#: src/codeplag/codeplagcli.py:333
 msgid "A regular expression to filter searching repositories on GitHub."
 msgstr "Регулярное выражение для фильтрации искомых репозиториев на GitHub."
 
-#: src/codeplag/codeplagcli.py:323
+#: src/codeplag/codeplagcli.py:336
 msgid "GitHub organization/user name."
 msgstr "Название организации или имя пользователя на GitHub."
 
-#: src/codeplag/codeplagcli.py:330
+#: src/codeplag/codeplagcli.py:343
 msgid "URL to a GitHub file or folder."
 msgstr "URL до какой-либо папки или файла проекта на GitHub."
 
-#: src/codeplag/codeplagcli.py:341
+#: src/codeplag/codeplagcli.py:354
 #, python-brace-format
 msgid ""
 "Handling generated by the {util_name} reports as creating html report "
@@ -224,16 +236,16 @@ msgstr ""
 "Обработка отчетов, сгенерированных с помощью {util_name}, в виде создания"
 " файла отчета в формате html или отображения его на консоли."
 
-#: src/codeplag/codeplagcli.py:348
+#: src/codeplag/codeplagcli.py:361
 #, python-brace-format
 msgid "Report commands of the '{util_name}' util."
 msgstr "Команды для работы с отчётами утилиты '{util_name}'."
 
-#: src/codeplag/codeplagcli.py:357
+#: src/codeplag/codeplagcli.py:370
 msgid "Generate general report from created some time ago report files."
 msgstr "Создание общего отчёта из созданных ранее файлов отчётов."
 
-#: src/codeplag/codeplagcli.py:363
+#: src/codeplag/codeplagcli.py:376
 msgid ""
 "Path to save generated report. If it's a directory, then create a file in"
 " it."
@@ -241,11 +253,11 @@ msgstr ""
 "Путь для сохранения созданного отчёта. Если передан путь до папки, то "
 "создаёт отчёт в ней."
 
-#: src/codeplag/codeplagcli.py:371
+#: src/codeplag/codeplagcli.py:384
 msgid "Type of the created report file."
 msgstr "Тип создаваемого файла отчёта."
 
-#: src/codeplag/codeplagcli.py:380
+#: src/codeplag/codeplagcli.py:393
 msgid ""
 "Path to first compared works. Can be path to directory or URL to the "
 "project folder."
@@ -253,7 +265,7 @@ msgstr ""
 "Путь к первым сравниваемым файлам. Это может быть путь к директории или "
 "URL к папке проекта."
 
-#: src/codeplag/codeplagcli.py:390
+#: src/codeplag/codeplagcli.py:403
 msgid ""
 "Path to second compared works. Can be path to directory or URL to the "
 "project folder."
@@ -261,7 +273,7 @@ msgstr ""
 "Путь ко вторым сравниваемым файлам. Это может быть путь к директории или "
 "URL к папке проекта."
 
-#: src/codeplag/codeplagcli.py:402
+#: src/codeplag/codeplagcli.py:415
 msgid ""
 "Program help to find similar parts of source codes for the different "
 "languages."
@@ -269,31 +281,31 @@ msgstr ""
 "Программа помогает находить схожие части исходных кодов для разных языков"
 " программирования."
 
-#: src/codeplag/codeplagcli.py:408
+#: src/codeplag/codeplagcli.py:421
 msgid "Print current version number and exit."
 msgstr "Выводит текущую версию программы."
 
-#: src/codeplag/codeplagcli.py:414
+#: src/codeplag/codeplagcli.py:427
 msgid "Commands help."
 msgstr "Справка по командам."
 
-#: src/codeplag/codeplagcli.py:429
+#: src/codeplag/codeplagcli.py:442
 msgid "No command is provided; please choose one from the available (--help)."
 msgstr ""
 "Ни одна из команд не выбрана, пожалуйста, выбери одну из доступных команд"
 " (--help)."
 
-#: src/codeplag/codeplagcli.py:440
+#: src/codeplag/codeplagcli.py:453
 msgid "There is nothing to modify; please provide at least one argument."
 msgstr ""
 "Нечего модифицировать, пожалуйста, выберите один из параметров для "
 "модификации."
 
-#: src/codeplag/codeplagcli.py:444
+#: src/codeplag/codeplagcli.py:457
 msgid "The 'repo-regexp' option requires the provided 'github-user' option."
 msgstr "Аргумент 'repo-regexp' требует заданного параметра 'github-user'."
 
-#: src/codeplag/codeplagcli.py:451
+#: src/codeplag/codeplagcli.py:464
 msgid ""
 "The 'path-regexp' option requires the provided 'directories', 'github-"
 "user', or 'github-urls' options."
@@ -301,13 +313,42 @@ msgstr ""
 "Аргумент 'path-regexp' требует заданного параметра 'directories', "
 "'github-user' или 'github-urls'."
 
-#: src/codeplag/codeplagcli.py:461 src/codeplag/handlers/report.py:441
+#: src/codeplag/codeplagcli.py:475
+#, python-brace-format
+msgid ""
+"The template file '{template}' does not match the provided extension "
+"'{extension}'."
+msgstr ""
+"Файл шаблона '{template}' не соответствует указанному расширению "
+"'{extension}'."
+
+#: src/codeplag/codeplagcli.py:489 src/codeplag/handlers/report.py:454
 msgid "All paths must be provided."
 msgstr "Необходимо указать все корневые пути или не указывать ни одного."
 
-#: src/codeplag/handlers/report.py:438
+#: src/codeplag/templatefilter.py:110
+#, python-brace-format
+msgid "Unsupported extension '{suffix}' of the template file '{filepath}'."
+msgstr "Неподдерживаемое расширение '{suffix}' файла шаблона '{filepath}'."
+
+#: src/codeplag/templatefilter.py:117
+#, python-brace-format
+msgid "No function definitions found in the template file '{filepath}'."
+msgstr "В файле шаблона '{filepath}' не найдено определений функций."
+
+#: src/codeplag/cplag/templatefilter.py:115
+#, python-brace-format
+msgid "The template file '{filepath}' can't be parsed."
+msgstr "Не удалось разобрать файл шаблона '{filepath}'."
+
+#: src/codeplag/handlers/report.py:451
 msgid "Invalid report type."
 msgstr "Некорректный тип отчёта."
+
+#: src/codeplag/pyplag/templatefilter.py:84
+#, python-brace-format
+msgid "The template file '{filepath}' contains syntax errors: {err}."
+msgstr "Файл шаблона '{filepath}' содержит синтаксические ошибки: {err}."
 
 #: src/templates/general.j2:5 src/templates/sources.j2:5
 msgid "Comparative report"
@@ -342,72 +383,76 @@ msgstr "Дата последней модификации"
 msgid "Check date"
 msgstr "Дата проверки"
 
-#: src/templates/general.j2:80
+#: src/templates/general.j2:81 src/templates/sources.j2:83
+msgid "Excluded as template parts"
+msgstr "Исключено как шаблонные части"
+
+#: src/templates/general.j2:89
 msgid "Metrics information"
 msgstr "Информация по метрикам"
 
-#: src/templates/general.j2:82
+#: src/templates/general.j2:91
 msgid "Type of compare"
 msgstr "Тип сравнения"
 
-#: src/templates/general.j2:83
+#: src/templates/general.j2:92
 msgid "Metric"
 msgstr "Метрика"
 
-#: src/templates/general.j2:84
+#: src/templates/general.j2:93
 msgid "Value"
 msgstr "Значение"
 
-#: src/templates/general.j2:87
+#: src/templates/general.j2:96
 msgid "Fast"
 msgstr "Быстрый"
 
-#: src/templates/general.j2:88
+#: src/templates/general.j2:97
 msgid "Jaccard Coefficient"
 msgstr "Коэффициент Жаккара"
 
-#: src/templates/general.j2:92
+#: src/templates/general.j2:101
 msgid "Similarity of operators"
 msgstr "Схожесть операторов"
 
-#: src/templates/general.j2:96
+#: src/templates/general.j2:105
 msgid "Similarity of keywords"
 msgstr "Схожесть ключевых слов"
 
-#: src/templates/general.j2:100
+#: src/templates/general.j2:109
 msgid "Similarity of literals"
 msgstr "Схожеcть литералов"
 
-#: src/templates/general.j2:103
+#: src/templates/general.j2:112
 msgid "Weighted average by fast metrics"
 msgstr "Средневзвешенное по быстрым метрикам"
 
-#: src/templates/general.j2:106
+#: src/templates/general.j2:115
 msgid "Structure"
 msgstr "Структурный"
 
-#: src/templates/general.j2:107
+#: src/templates/general.j2:116
 msgid "Similarity of structures"
 msgstr "Схожесть структур"
 
-#: src/templates/general.j2:113
+#: src/templates/general.j2:122
 msgid "Similar parts of the second program relative to the first"
 msgstr "Схожие части второй программы относительно первой"
 
-#: src/templates/general.j2:115 src/templates/general.j2:149
+#: src/templates/general.j2:124 src/templates/general.j2:158
 msgid "Part of the first program"
 msgstr "Часть первой программ"
 
-#: src/templates/general.j2:116 src/templates/general.j2:148
+#: src/templates/general.j2:125 src/templates/general.j2:157
 msgid "Part of the second program"
 msgstr "Часть второй программы"
 
-#: src/templates/general.j2:117 src/templates/general.j2:150
-#: src/templates/sources.j2:88
+#: src/templates/general.j2:126 src/templates/general.j2:159
+#: src/templates/sources.j2:95
 msgid "Similarity"
 msgstr "Схожесть"
 
-#: src/templates/general.j2:146
+#: src/templates/general.j2:155
 msgid "Similar parts of the first program relative to the second"
 msgstr "Схожие части первой программы относительно второй"
 
@@ -423,18 +468,18 @@ msgstr "Путь до проверяемого файла"
 msgid "Total maximum compliance, %"
 msgstr "Суммарное максимальное соответствие, %"
 
-#: src/templates/sources.j2:83
+#: src/templates/sources.j2:90
 msgid "Similar parts of the programs"
 msgstr "Схожие части программ"
 
-#: src/templates/sources.j2:85
+#: src/templates/sources.j2:92
 msgid "The name of a similar file"
 msgstr "Имя схожего файла"
 
-#: src/templates/sources.j2:86
+#: src/templates/sources.j2:93
 msgid "Part of the file that is being checked"
 msgstr "Часть проверяемого файла"
 
-#: src/templates/sources.j2:87
+#: src/templates/sources.j2:94
 msgid "Part of a similar file"
 msgstr "Часть схожего файла"

@@ -75,6 +75,15 @@
                     <td>{{ cmp_res.second_path }}</td>
                     <td>{{ cmp_res.second_modify_date or "—" }}</td>
                 </tr>
+                {% if cmp_res.first_template_heads or cmp_res.second_template_heads %}
+                <tr class="table__row">
+                    <td colspan="3">
+                        {{ _("Excluded as template parts") }}:<br>
+                        {{ cmp_res.first_path }}: {{ cmp_res.first_template_heads | join(", ") or "—" }}<br>
+                        {{ cmp_res.second_path }}: {{ cmp_res.second_template_heads | join(", ") or "—" }}
+                    </td>
+                </tr>
+                {% endif %}
             </table>
             <table align="center">
                 <caption>{{ _("Metrics information") }}</caption>
